@@ -10,21 +10,28 @@
 
 面向 **Lenovo ThinkCentre neo P600IRH-02（neo P600 台式机）** 的 OpenCore EFI。适用于 **Intel Core i5-13420H / Intel UHD Graphics A7A8**，已在 **macOS 26.7.1（25G241）** 验证。目标不是“能进系统”，而是在该 Raptor Lake-H 台式机平台上实现可用的核显加速和日常外设功能。
 
-### 下载 EFI
+### 下载 EFI：必须分清两套
 
-- 发布 ZIP：[ThinkCentre-neo-P600-macOS-EFI-2026-11-28.zip](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-neo-P600-macOS-EFI-2026-11-28.zip)
+- **未加速 / SAFE EFI（安装阶段先用这个）**：[ThinkCentre-neo-P600-macOS-EFI-SAFE-2026-11-28.zip](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-neo-P600-macOS-EFI-SAFE-2026-11-28.zip)
+  - 特征：`boot-args` 含 `-igfxvesa`，使用 WhateverGreen，SMBIOS 伪装 `0x3E9B`。
+  - 用途：首次安装、首次进系统、加速失败后的回退。
+- **加速 / ACCEL EFI（装完 pkg 后再换）**：[ThinkCentre-neo-P600-macOS-EFI-ACCEL-2026-11-28.zip](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-neo-P600-macOS-EFI-ACCEL-2026-11-28.zip)
+  - 特征：`-allow3d -disablegfxfirmware`，使用 WhateverXe + `AMFIAnchor`。
+  - 用途：进入系统并启用 Metal 2 加速。
+- 旧文件 `ThinkCentre-neo-P600-macOS-EFI-2026-11-28.zip` 与 ACCEL 内容完全相同，只是旧名称，可以忽略；新说明只使用 SAFE / ACCEL 两个明确名称。
 - Release 页面：[https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/latest](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/latest)
-- 请下载上面的 ZIP 并解压，得到 `EFI` 文件夹；后面制作启动 U 盘时会用到。
+- 两个 ZIP 各自解压后都会得到一个 `EFI` 文件夹；**不要混用两个文件夹里的文件**，替换时始终整个文件夹覆盖。
 
 ### Release 附件清单
 
 | 文件 | 用途 | SHA256 |
 |---|---|---|
-| [EFI ZIP](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-neo-P600-macOS-EFI-2026-11-28.zip) | 最终加速 EFI，用于制作 / 替换启动盘 | `5adb8397ee37db4c8e168bda547d2c6eafe3ca6bc8c1e919c289a21d0aced194` |
+| [SAFE EFI ZIP](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-neo-P600-macOS-EFI-SAFE-2026-11-28.zip) | 未加速安装版，首次安装 / 回退用 | `baf52b4d16dd411c20915afb845714c19e1c52a4d74ae16b3c01fd87b78129d3` |
+| [ACCEL EFI ZIP](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-neo-P600-macOS-EFI-ACCEL-2026-11-28.zip) | 最终加速版，装完 pkg 后替换用 | `5adb8397ee37db4c8e168bda547d2c6eafe3ca6bc8c1e919c289a21d0aced194` |
 | [WhateverXe Graphics 0.4.5 pkg](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/WhateverXe-Graphics-0.4.5.pkg) | 进系统后安装的显卡驱动 / 补丁，**换加速 EFI 前必装** | `f6ec2bdcc4d826d9b5be4858da5f4c1b79cc5872ee93ab0ba9abfc3609e9aa37` |
 | [加速验收脚本](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-P600-WEX-verify-step3.sh) | 在 macOS 终端运行，检查 CPU 与 Metal 并保存报告 | `7fa7424cfe5006b5aec5750f39e9425a065f8e86fca6944d5f7093970e5ef504` |
 
-pkg 用法：先用非加速 EFI 进入 macOS，双击 `WhateverXe-Graphics-0.4.5.pkg` 安装并重启，再按上面的顺序替换加速 EFI。
+pkg 用法：先用 SAFE EFI 进入 macOS，双击 `WhateverXe-Graphics-0.4.5.pkg` 安装并重启，再把 EFI 分区里的整个 `EFI` 文件夹替换为 ACCEL ZIP 里的 `EFI` 文件夹。
 
 脚本用法：打开“终端”，输入 `bash `（末尾留一个空格），把下载的 `.sh` 文件拖进终端窗口，按回车。详细结果会保存到桌面的 `wex-report` 文件夹。
 
@@ -33,11 +40,11 @@ pkg 用法：先用非加速 EFI 进入 macOS，双击 `WhateverXe-Graphics-0.4.
 
 ### 首次使用顺序：先非加速进系统，安装 pkg 驱动，再替换加速 EFI
 
-1. 首次安装/首次进入系统时，先使用非加速/safe EFI（特征：`-igfxvesa`、仅 WhateverGreen、0x3E9B 伪装）启动，确认能正常进入系统。
-2. 进入 macOS 后，先安装 WhateverXe 的 Graphics pkg 驱动（例如 `Graphics-0.4.5.pkg`），重启确认系统正常。这是 pkg 驱动/补丁，不能只在 Windows 里替换文件代替。
-3. 关机回到 Windows，先备份原 EFI，再把本项目 Release 包里的加速 EFI（OC-WEX，包含 WhateverXe + `AMFIAnchor`）复制/替换到 U 盘或硬盘 EFI 分区。
-4. 再次开机，在 OpenCore 里执行一次 **ResetNVRAM**，然后进系统确认“系统信息/关于本机”显示 Intel Iris Xe / Metal 2。
-5. **警告：不要在未安装 pkg 前直接使用加速 EFI，否则可能黑屏；若加速启动黑屏，先用非加速 EFI 启动，恢复/撤销到备份的 EFI 后再排查。**
+1. 下载 **SAFE EFI ZIP** 并解压；U 盘 EFI 分区里只放这个 ZIP 里的 `EFI` 文件夹。首次安装/首次进入系统时用它启动（特征：`-igfxvesa`、仅 WhateverGreen、0x3E9B 伪装），确认能正常进入系统。
+2. 进入 macOS 后，先安装 Release 附件里的 `WhateverXe-Graphics-0.4.5.pkg`，重启确认系统正常。这是 pkg 驱动/补丁，不能只在 Windows 里替换文件代替。
+3. 关机回到 Windows，先把当前可正常启动的 SAFE `EFI` 文件夹整个复制一份作为备份；再下载 **ACCEL EFI ZIP** 并解压，**删除** U 盘或硬盘 EFI 分区里原有的 `EFI` 文件夹，然后把 ACCEL ZIP 里的 `EFI` 文件夹整个复制进去。不要只复制 `config.plist` 或个别 kext，必须整个文件夹替换。
+4. 再次开机，在 OpenCore 里执行一次 **ResetNVRAM**，然后进系统确认“系统信息/关于本机”显示 Intel Iris Xe / Metal 2；也可以运行 Release 里的验收脚本确认。
+5. **警告：不要在未安装 pkg 前直接使用 ACCEL EFI，否则可能黑屏；若加速启动黑屏，重新用 SAFE ZIP 里的 `EFI` 文件夹整个覆盖回去，确认能进系统后再排查。**
 
 ### 安装教程（完整步骤）
 
@@ -83,16 +90,16 @@ sudo "/Applications/Install macOS 26.app/Contents/Resources/createinstallmedia" 
 
 #### 3. 替换 U 盘上的 EFI
 
-1. 下载上面的 Release ZIP 并解压，得到 `EFI` 文件夹。
+1. 首次安装请下载 **SAFE EFI ZIP** 并解压，得到 `EFI` 文件夹；装完 pkg 后再下载 **ACCEL EFI ZIP**，用同样方式整个覆盖。
 2. 挂载 U 盘的 EFI 分区。
-3. 删除 U 盘上原有的 `EFI` 文件夹。
-4. 把解压出的 `EFI` 文件夹复制到 EFI 分区根目录。
+3. 删除 U 盘上原有的 `EFI` 文件夹（先备份）。
+4. 把对应 ZIP 解压出的 `EFI` 文件夹**整个**复制到 EFI 分区根目录；替换 ACCEL 时也一样，不要只复制部分文件。
 5. 确认最终路径为：
    - `EFI/BOOT/BOOTX64.efi`
    - `EFI/OC/OpenCore.efi`
    - `EFI/OC/config.plist`
 
-- 首次安装/首次进入系统时请先使用非加速/safe EFI；安装 Graphics pkg 后再替换为 Release 包里的加速 EFI，详见“首次使用顺序”。
+- **SAFE 和 ACCEL 是两个完整包，不能混用内部文件。** 首次安装 / 黑屏回退用 SAFE；装完 `WhateverXe-Graphics-0.4.5.pkg` 后再换成 ACCEL，详见“首次使用顺序”。
 
 **macOS 挂载示例：**
 
@@ -153,7 +160,7 @@ exit
 
 #### 6. 安装后
 
-- 把这份 EFI 复制到内部硬盘的 EFI 分区（操作前做好备份；双系统请保留其他引导文件）。
+- 装完 `WhateverXe-Graphics-0.4.5.pkg` 并确认加速正常后，把 **ACCEL ZIP** 里的 `EFI` 文件夹整个复制到内部硬盘的 EFI 分区（操作前先备份；双系统请保留其他引导文件）。如果只想稳定使用，也可以继续保留 SAFE EFI。
 - 重新生成三码（见下方“重要：使用前必须做的事”）。
 - 如果引导项丢失，可在 OpenCore 里执行 **ResetNVRAM** 一次。
 

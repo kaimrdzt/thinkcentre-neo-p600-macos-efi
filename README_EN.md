@@ -5,21 +5,28 @@
 
 An OpenCore EFI for **Lenovo ThinkCentre neo P600IRH-02 (neo P600 desktop)**. It targets **Intel Core i5-13420H / Intel UHD Graphics A7A8** and has been verified on **macOS 26.7.1 (25G241)**. The goal is not merely "to boot", but to provide working iGPU acceleration and everyday peripheral support on this Raptor Lake-H desktop platform.
 
-### Download the EFI
+### Download the EFI: two separate packages
 
-- Release ZIP: [ThinkCentre-neo-P600-macOS-EFI-2026-11-28.zip](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-neo-P600-macOS-EFI-2026-11-28.zip)
+- **Non-accelerated / SAFE EFI (use this first)**: [ThinkCentre-neo-P600-macOS-EFI-SAFE-2026-11-28.zip](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-neo-P600-macOS-EFI-SAFE-2026-11-28.zip)
+  - Characteristics: `boot-args` contains `-igfxvesa`, uses WhateverGreen, SMBIOS spoof `0x3E9B`.
+  - Purpose: first installation, first boot into macOS, and fallback if acceleration fails.
+- **Accelerated / ACCEL EFI (switch only after installing the pkg)**: [ThinkCentre-neo-P600-macOS-EFI-ACCEL-2026-11-28.zip](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-neo-P600-macOS-EFI-ACCEL-2026-11-28.zip)
+  - Characteristics: `-allow3d -disablegfxfirmware`, uses WhateverXe + `AMFIAnchor`.
+  - Purpose: used after entering macOS to enable Metal 2 acceleration.
+- The old file `ThinkCentre-neo-P600-macOS-EFI-2026-11-28.zip` has exactly the same content as ACCEL; it is only an older name and can be ignored. These instructions use only the explicit SAFE / ACCEL names.
 - Releases page: [https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/latest](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/latest)
-- Download the ZIP above and extract it to get the `EFI` folder; you will need it when creating the bootable USB drive.
+- Each ZIP extracts to an `EFI` folder. **Never mix files from the two packages**; always replace the whole folder.
 
 ### Release assets
 
 | File | Purpose | SHA256 |
 |---|---|---|
-| [EFI ZIP](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-neo-P600-macOS-EFI-2026-11-28.zip) | Final acceleration EFI, used to create or replace the boot drive | `5adb8397ee37db4c8e168bda547d2c6eafe3ca6bc8c1e919c289a21d0aced194` |
+| [SAFE EFI ZIP](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-neo-P600-macOS-EFI-SAFE-2026-11-28.zip) | Non-accelerated installation EFI, for first install / fallback | `baf52b4d16dd411c20915afb845714c19e1c52a4d74ae16b3c01fd87b78129d3` |
+| [ACCEL EFI ZIP](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-neo-P600-macOS-EFI-ACCEL-2026-11-28.zip) | Final acceleration EFI, switch to it after installing the pkg | `5adb8397ee37db4c8e168bda547d2c6eafe3ca6bc8c1e919c289a21d0aced194` |
 | [WhateverXe Graphics 0.4.5 pkg](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/WhateverXe-Graphics-0.4.5.pkg) | Graphics driver/patch installed after entering macOS; **required before switching to the acceleration EFI** | `f6ec2bdcc4d826d9b5be4858da5f4c1b79cc5872ee93ab0ba9abfc3609e9aa37` |
 | [Acceleration verification script](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-P600-WEX-verify-step3.sh) | Run in macOS Terminal to check CPU and Metal, then save a report | `7fa7424cfe5006b5aec5750f39e9425a065f8e86fca6944d5f7093970e5ef504` |
 
-How to use the pkg: first boot macOS with the non-accelerated EFI, double-click `WhateverXe-Graphics-0.4.5.pkg` to install it, reboot, and only then replace the EFI with the acceleration version as described above.
+How to use the pkg: first boot macOS with the SAFE EFI, double-click `WhateverXe-Graphics-0.4.5.pkg` to install it, reboot, and then replace the entire `EFI` folder on the EFI partition with the one from the ACCEL ZIP.
 
 How to use the script: open Terminal, type `bash ` (leave a trailing space), drag the downloaded `.sh` file into the Terminal window, and press Enter. Detailed results are saved to the `wex-report` folder on the Desktop.
 
@@ -28,11 +35,11 @@ How to use the script: open Terminal, type `bash ` (leave a trailing space), dra
 
 ### First-use order: boot without acceleration, install the pkg, then replace the acceleration EFI
 
-1. For the first installation/first boot into macOS, start with the non-accelerated/safe EFI (characteristics: `-igfxvesa`, WhateverGreen only, 0x3E9B spoof) and confirm that macOS boots normally.
-2. After entering macOS, first install the WhateverXe Graphics pkg driver (for example, `Graphics-0.4.5.pkg`) and reboot to confirm the system is normal. This is a pkg driver/patch and cannot be replaced by copying files in Windows.
-3. Shut down and return to Windows. Back up the original EFI first, then copy/replace the accelerated EFI from this project's Release package (OC-WEX, containing WhateverXe + `AMFIAnchor`) on the USB drive or internal drive EFI partition.
-4. Boot again, perform **ResetNVRAM** once in OpenCore, then enter macOS and confirm that System Information / About This Mac shows Intel Iris Xe / Metal 2.
-5. **Warning: Do not use the acceleration EFI before installing the pkg; it may cause a black screen. If accelerated boot results in a black screen, boot with the non-accelerated EFI first, restore/revert to the backed-up EFI, and then continue troubleshooting.**
+1. Download the **SAFE EFI ZIP** and extract it; the EFI partition of the USB drive should contain only this ZIP's `EFI` folder. Use it for the first installation/first boot into macOS (characteristics: `-igfxvesa`, WhateverGreen only, 0x3E9B spoof) and confirm that macOS boots normally.
+2. After entering macOS, first install `WhateverXe-Graphics-0.4.5.pkg` from the Release assets and reboot to confirm the system is normal. This is a pkg driver/patch and cannot be replaced by copying files in Windows.
+3. Shut down and return to Windows. Copy the currently working SAFE `EFI` folder somewhere as a backup. Then download the **ACCEL EFI ZIP** and extract it, **delete** the existing `EFI` folder on the USB drive or internal drive EFI partition, and copy the ACCEL ZIP's entire `EFI` folder into place. Do not copy only `config.plist` or individual kexts; replace the whole folder.
+4. Boot again, perform **ResetNVRAM** once in OpenCore, then enter macOS and confirm that System Information / About This Mac shows Intel Iris Xe / Metal 2. You can also run the verification script from the Release assets.
+5. **Warning: Do not use the ACCEL EFI before installing the pkg; it may cause a black screen. If accelerated boot results in a black screen, overwrite the EFI partition with the entire `EFI` folder from the SAFE ZIP again, confirm that you can boot, and then continue troubleshooting.**
 
 ### Installation Guide (Complete Steps)
 
@@ -78,16 +85,16 @@ sudo "/Applications/Install macOS 26.app/Contents/Resources/createinstallmedia" 
 
 #### 3. Replace the EFI on the USB drive
 
-1. Download the Release ZIP above and extract it to get the `EFI` folder.
+1. For the first installation, download the **SAFE EFI ZIP** and extract it to get the `EFI` folder. After installing the pkg, download the **ACCEL EFI ZIP** and overwrite it in the same way.
 2. Mount the USB drive's EFI partition.
-3. Delete the existing `EFI` folder on the USB drive.
-4. Copy the extracted `EFI` folder to the root of the EFI partition.
+3. Delete the existing `EFI` folder on the USB drive (back it up first).
+4. Copy the extracted `EFI` folder from the corresponding ZIP **as a whole** to the root of the EFI partition; when switching to ACCEL, also replace the whole folder, not just part of it.
 5. Confirm the final paths are:
    - `EFI/BOOT/BOOTX64.efi`
    - `EFI/OC/OpenCore.efi`
    - `EFI/OC/config.plist`
 
-- For the first installation/first boot, use the non-accelerated/safe EFI first; replace it with the accelerated EFI from the Release package only after installing the Graphics pkg. See "First-use order" above.
+- **SAFE and ACCEL are two complete packages; never mix their internal files.** Use SAFE for the first installation / black-screen fallback; switch to ACCEL only after installing `WhateverXe-Graphics-0.4.5.pkg`. See "First-use order" above.
 
 **macOS mount example:**
 
@@ -148,7 +155,7 @@ exit
 
 #### 6. After installation
 
-- Copy this EFI to the internal drive's EFI partition (back up first; keep other boot files if you dual-boot).
+- After installing `WhateverXe-Graphics-0.4.5.pkg` and confirming acceleration works, copy the **entire `EFI` folder from the ACCEL ZIP** to the internal drive's EFI partition (back up first; keep other boot files if you dual-boot). If you only want a stable setup, you can keep using the SAFE EFI.
 - Regenerate the three identifiers (see "Important: Must Do Before Use" below).
 - If the boot entry disappears, choose **ResetNVRAM** once in OpenCore.
 
