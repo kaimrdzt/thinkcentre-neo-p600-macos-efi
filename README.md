@@ -1,10 +1,10 @@
+<p align="center">Language / 语言: <a href="README_EN.md">English</a> | 当前：中文（点击 English 切换）</p>
+
 <a id="top"></a>
 
 # ThinkCentre neo P600 / i5-13420H macOS EFI
 
-<p align="center"><a href="#english">English</a> | <a href="#chinese">中文</a></p>
 
-<a id="chinese"></a>
 
 ## 中文说明
 
@@ -15,6 +15,17 @@
 - 发布 ZIP：[ThinkCentre-neo-P600-macOS-EFI-2026-11-28.zip](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-neo-P600-macOS-EFI-2026-11-28.zip)
 - Release 页面：[https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/latest](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/latest)
 - 请下载上面的 ZIP 并解压，得到 `EFI` 文件夹；后面制作启动 U 盘时会用到。
+
+> [!IMPORTANT]
+> 首次安装前请务必按以下顺序操作；不要跳过 pkg 驱动。
+
+### 首次使用顺序：先非加速进系统，安装 pkg 驱动，再替换加速 EFI
+
+1. 首次安装/首次进入系统时，先使用非加速/safe EFI（特征：`-igfxvesa`、仅 WhateverGreen、0x3E9B 伪装）启动，确认能正常进入系统。
+2. 进入 macOS 后，先安装 WhateverXe 的 Graphics pkg 驱动（例如 `Graphics-0.4.5.pkg`），重启确认系统正常。这是 pkg 驱动/补丁，不能只在 Windows 里替换文件代替。
+3. 关机回到 Windows，先备份原 EFI，再把本项目 Release 包里的加速 EFI（OC-WEX，包含 WhateverXe + `AMFIAnchor`）复制/替换到 U 盘或硬盘 EFI 分区。
+4. 再次开机，在 OpenCore 里执行一次 **ResetNVRAM**，然后进系统确认“系统信息/关于本机”显示 Intel Iris Xe / Metal 2。
+5. **警告：不要在未安装 pkg 前直接使用加速 EFI，否则可能黑屏；若加速启动黑屏，先用非加速 EFI 启动，恢复/撤销到备份的 EFI 后再排查。**
 
 ### 安装教程（完整步骤）
 
@@ -30,6 +41,13 @@
 
   下载完成后，安装器通常位于 `/Applications/Install macOS 26.app`（具体名称以实际版本为准）。
 - **不要使用来源不明的“懒人版/已集成 EFI”镜像**；本教程只接受从 Apple 官方安装器制作的 U 盘。
+
+##### 在 Windows 上下载官方 macOS 安装器 / 恢复模式在线下载
+
+- Windows 上可使用 GitHub 开源项目 [gibMacOS](https://github.com/corpnewt/gibMacOS) 下载 Apple 官方安装器：下载项目 ZIP 并解压，运行 `gibMacOS.bat`，选择版本（如 26.7.1 或最新），下载 `InstallAssistant.pkg` / 完整安装器。
+- 只接受 **Apple 官方 CDN 来源**；禁止使用论坛“懒人包”或已集成 EFI 的镜像。
+- 如果暂时不制作 U 盘，可在 OpenCore 引导菜单选择 **Recovery / macOS Recovery**（若配置中开启了 Minimal Boot / Recovery 启动项）进入恢复环境，然后选择“重新安装 macOS”在线下载；该方式依赖 Apple 恢复服务器可达，失败时回退到 gibMacOS 方案。
+- 后续安装仍建议使用本项目 EFI 的 U 盘引导。
 
 #### 2. 制作 macOS 启动 U 盘（macOS）
 
@@ -61,6 +79,8 @@ sudo "/Applications/Install macOS 26.app/Contents/Resources/createinstallmedia" 
    - `EFI/BOOT/BOOTX64.efi`
    - `EFI/OC/OpenCore.efi`
    - `EFI/OC/config.plist`
+
+- 首次安装/首次进入系统时请先使用非加速/safe EFI；安装 Graphics pkg 后再替换为 Release 包里的加速 EFI，详见“首次使用顺序”。
 
 **macOS 挂载示例：**
 
@@ -146,6 +166,7 @@ exit
 
 #### 1. 核显 GPU 加速
 
+- 前提是已按上面的顺序安装 Graphics pkg 后再换加速 EFI。
 - 使用 WhateverXe + Lilu + `AMFIAnchor` + AMFIAnchorInjector 驱动 A7A8。
 - 系统报告显示：
   - `Intel UHD Graphics (Raptor Lake-H)`
@@ -236,240 +257,6 @@ EFI/
 - [AppleALC](https://github.com/acidanthera/AppleALC)
 - [NVMeFix](https://github.com/acidanthera/NVMeFix)
 - [AirPort_RTW89](https://github.com/OpenIntelWireless/AirPort_RTW89)
+- [gibMacOS](https://github.com/corpnewt/gibMacOS)
 
-<p align="center"><a href="#top">返回顶部</a> | <a href="#english">Switch to English</a></p>
 
-<a id="english"></a>
-
-## English
-
-An OpenCore EFI for **Lenovo ThinkCentre neo P600IRH-02 (neo P600 desktop)**. It targets **Intel Core i5-13420H / Intel UHD Graphics A7A8** and has been verified on **macOS 26.7.1 (25G241)**. The goal is not merely "to boot", but to provide working iGPU acceleration and everyday peripheral support on this Raptor Lake-H desktop platform.
-
-### Download the EFI
-
-- Release ZIP: [ThinkCentre-neo-P600-macOS-EFI-2026-11-28.zip](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-neo-P600-macOS-EFI-2026-11-28.zip)
-- Releases page: [https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/latest](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/latest)
-- Download the ZIP above and extract it to get the `EFI` folder; you will need it when creating the bootable USB drive.
-
-### Installation Guide (Complete Steps)
-
-#### 1. Prepare the USB drive and obtain the official macOS installer
-
-- Prepare a USB drive of **32 GB or larger**. Creating the installer will erase the drive, so back up all data on it first.
-- Recommended: search for and download the official macOS installer from the **Apple App Store** (currently verified version: macOS 26.7.1).
-- If you already have a working macOS system, open Terminal and run the following command to fetch the full installer:
-
-  ```bash
-  softwareupdate --fetch-full-installer --full-installer-version 26.7.1
-  ```
-
-  When the download finishes, the installer is usually at `/Applications/Install macOS 26.app` (the exact name depends on the downloaded version).
-- **Do not use unverified "one-click/lazy" images or images with EFI already integrated.** This guide only accepts USB drives created from the official Apple installer.
-
-#### 2. Create the bootable USB drive (macOS)
-
-Use `createinstallmedia` bundled with the installer on macOS:
-
-```bash
-sudo "/Applications/Install macOS 26.app/Contents/Resources/createinstallmedia" \
-  --volume "/Volumes/你的U盘卷名" \
-  --nointeraction
-```
-
-- Replace `/Volumes/你的U盘卷名` with the actual volume name shown in Finder / Disk Utility, for example `/Volumes/USB`.
-- Also replace `Install macOS 26.app` with the name of the installer you actually downloaded.
-- This command will **erase the specified volume**. Before running it, confirm again that the selected volume is the USB drive, not the system disk or another external drive.
-
-#### 2. Create the bootable USB drive (Windows)
-
-- Windows cannot run `createinstallmedia` directly. It is recommended to borrow a Mac, an existing Hackintosh, or a macOS virtual machine to create the drive.
-- If you must use a Windows tool, use only a **trusted tool** to write content extracted from the official Apple installer. **Never write an image from an unknown source.**
-- Regardless of the method, the target disk must be that 32 GB+ USB drive. **Do not select the system disk.**
-
-#### 3. Replace the EFI on the USB drive
-
-1. Download the Release ZIP above and extract it to get the `EFI` folder.
-2. Mount the USB drive's EFI partition.
-3. Delete the existing `EFI` folder on the USB drive.
-4. Copy the extracted `EFI` folder to the root of the EFI partition.
-5. Confirm the final paths are:
-   - `EFI/BOOT/BOOTX64.efi`
-   - `EFI/OC/OpenCore.efi`
-   - `EFI/OC/config.plist`
-
-**macOS mount example:**
-
-```bash
-diskutil list
-sudo diskutil mount diskXs1
-```
-
-- Replace `diskXs1` with the **USB drive's FAT32 EFI partition** shown by `diskutil list`. Do not copy the partition number of the system disk.
-- After mounting, it is usually at `/Volumes/EFI`. After confirming it is really the USB EFI partition, run:
-
-```bash
-rm -rf /Volumes/EFI/EFI
-cp -R /path/to/unzipped/EFI /Volumes/EFI/EFI
-```
-
-**Once again: only work on the USB drive. Do not select the system disk.**
-
-**Windows GUI method (DiskGenius / BOOTICE):**
-
-- Open DiskGenius, select only the **USB drive** in the left pane, find its FAT32 EFI partition, right-click and choose "Assign Drive Letter", for example `S:`.
-- You can also use BOOTICE's partition management to confirm the USB EFI partition and assign a drive letter.
-- After assigning the letter, open `S:\` in File Explorer, delete the existing `EFI` folder, then copy the extracted `EFI` folder to `S:\EFI`.
-- **Select only the USB drive; choosing the system disk by mistake will break the Windows bootloader.**
-
-**Windows command-line method (diskpart):**
-
-```text
-diskpart
-list disk
-select disk X
-list partition
-select partition 1
-assign letter=S
-exit
-```
-
-- The `X` in `select disk X` must be the number that matches the **USB drive** in both capacity and model in `list disk`.
-- `select partition 1` is only an example; use `detail partition` to confirm it is the FAT32 EFI partition.
-- **Select only the USB drive. Never select the system disk.**
-
-#### 4. BIOS settings
-
-- Boot mode: **UEFI**
-- **Disable Secure Boot**
-- **Disable CSM**
-- **Enable VT-x**
-- Disable Windows "Fast Startup"
-- If it still cannot boot after the above settings, try **disabling Above 4G Decoding / Resize BAR**.
-
-#### 5. First-time macOS installation
-
-1. Power on and press Lenovo **F12**, then select the USB boot entry marked **UEFI**.
-2. In the OpenCore menu, choose **Install macOS**.
-3. In Recovery, open Disk Utility and erase the target disk as **GUID Partition Map + APFS**.
-4. Start the installation. The system will restart several times; **boot from the USB drive every time to continue the installation**.
-5. Remove the USB drive only after the installation is complete.
-
-#### 6. After installation
-
-- Copy this EFI to the internal drive's EFI partition (back up first; keep other boot files if you dual-boot).
-- Regenerate the three identifiers (see "Important: Must Do Before Use" below).
-- If the boot entry disappears, choose **ResetNVRAM** once in OpenCore.
-
-### Tested Environment
-
-| Item | Value |
-|---|---|
-| Machine | Lenovo ThinkCentre neo P600IRH-02 |
-| CPU | Intel Core i5-13420H, 2.6 GHz, 8 cores / 12 threads |
-| Memory | 16 GB |
-| GPU | Intel UHD Graphics (Raptor Lake-H) |
-| GPU Device ID | `0xa7a8`, Revision `0x0004` |
-| Display | V2255, 1920 x 1080 @ 60 Hz, HDMI |
-| Wi-Fi | Realtek RTL8852BE |
-| Bluetooth | Realtek combo `0x0bda:0x4853` |
-| Wired Ethernet | Realtek RTL8111 |
-| SMBIOS | `iMac20,1` |
-| OpenCore | 1.0.8 RELEASE |
-| macOS | 26.7.1, Build `25G241` |
-
-### Verified Working Features
-
-#### 1. iGPU Acceleration
-
-- Uses WhateverXe + Lilu + `AMFIAnchor` + AMFIAnchorInjector to drive the A7A8.
-- System Information shows:
-  - `Intel UHD Graphics (Raptor Lake-H)`
-  - `Device ID: 0xa7a8`
-  - `VRAM (Dynamic, Max): 1536 MB`
-  - `Metal Support: Metal 2`
-- Output: 1920 x 1080 @ 60 Hz, primary display online.
-
-#### 2. CPU Name Display
-
-- Uses a RestrictEvents hybrid approach:
-  - boot-args: `revcpu=1 revpatch=cpuname`
-  - NVRAM: `revcpuname=Intel Core i5-13420H`
-  - `ProcessorType=3841` (`0x0F01`, matching the 8-core Apple CPU identifier)
-- About This Mac shows the full `Intel Core i5-13420H` instead of Unknown.
-- This patch only corrects the displayed name; it does not change CPU microcode or performance.
-
-#### 3. Bluetooth
-
-- Uses BlueToolFixup + RealtekBluetoothFirmware.
-- Controller: `0x0bda:4853`, firmware `v64888 c4732`.
-- Uses `-btlfxallowanyaddr` to bypass the Bluetooth address check in newer macOS versions.
-- Verified that phones, headphones, and other Bluetooth devices can be scanned and discovered.
-
-#### 4. Wi-Fi
-
-- Uses AirPort_RTW89 0.4.0 + IO80211FamilyLegacy + IOSkywalkFamily.
-- Recognized as `RTL8852BE (AirPort_RTW89 0.4.0)`.
-- Wi-Fi scanning and connection work.
-
-#### 5. Others
-
-- Wired Ethernet: RealtekRTL8111
-- Audio: AppleALC, `alcid=13`
-- Sensors: VirtualSMC / SMCProcessor / SMCSuperIO
-- NVMe optimization: NVMeFix
-- USB: XHCI-unsupported
-- Clean boot: no `-v`, no `debug=0x100`, no OpenCore file logging.
-
-### Current boot-args
-
-```text
-keepsyms=1 -allow3d -disablegfxfirmware npci=0x2000 alcid=13 -btlfxallowanyaddr revcpu=1 revpatch=cpuname
-```
-
-### Important: Must Do Before Use
-
-The three identifiers in this repository are **placeholders** and cannot be used on a real machine:
-
-- `SystemSerialNumber = C02RELEASE0001`
-- `MLB = C02RELEASE0001A1A`
-- `SystemUUID = 00000000-0000-4000-8000-000000000000`
-
-Regenerate the three identifiers with OpenCore Configurator / ProperTree / an online generator before use. Otherwise iMessage, FaceTime, Apple ID, or activation-related features may not work properly.
-
-This EFI is tuned for the hardware IDs and firmware environment listed above. A machine with the same CPU but a different motherboard, BIOS, display interface, or Wi-Fi card is not guaranteed to boot directly.
-
-### Known Not Individually Verified
-
-- HEVC / H.264 hardware encode/decode throughput
-- AirPlay / Handoff / Continuity
-- Sleep/wake stability
-- DisplayPort path (currently verified via HDMI)
-- Other macOS versions
-
-### Directory Structure
-
-```text
-EFI/
-├── BOOT/
-│   └── BOOTX64.efi
-└── OC/
-    ├── OpenCore.efi
-    ├── config.plist
-    ├── Kexts/
-    ├── Drivers/
-    └── Resources/
-```
-
-### Credits
-
-- [OpenCorePkg](https://github.com/acidanthera/OpenCorePkg)
-- [Lilu](https://github.com/acidanthera/Lilu)
-- [WhateverXe](https://github.com/b00t0x/WhateverXe)
-- [RestrictEvents](https://github.com/acidanthera/RestrictEvents)
-- [BlueToolFixup / BrcmPatchRAM](https://github.com/acidanthera/BrcmPatchRAM)
-- [VirtualSMC](https://github.com/acidanthera/VirtualSMC)
-- [AppleALC](https://github.com/acidanthera/AppleALC)
-- [NVMeFix](https://github.com/acidanthera/NVMeFix)
-- [AirPort_RTW89](https://github.com/OpenIntelWireless/AirPort_RTW89)
-
-<p align="center"><a href="#top">Back to Top</a> | <a href="#chinese">切换到中文</a></p>
