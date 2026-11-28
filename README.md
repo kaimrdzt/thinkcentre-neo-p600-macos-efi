@@ -16,6 +16,18 @@
 - Release 页面：[https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/latest](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/latest)
 - 请下载上面的 ZIP 并解压，得到 `EFI` 文件夹；后面制作启动 U 盘时会用到。
 
+### Release 附件清单
+
+| 文件 | 用途 | SHA256 |
+|---|---|---|
+| [EFI ZIP](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-neo-P600-macOS-EFI-2026-11-28.zip) | 最终加速 EFI，用于制作 / 替换启动盘 | `5adb8397ee37db4c8e168bda547d2c6eafe3ca6bc8c1e919c289a21d0aced194` |
+| [WhateverXe Graphics 0.4.5 pkg](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/WhateverXe-Graphics-0.4.5.pkg) | 进系统后安装的显卡驱动 / 补丁，**换加速 EFI 前必装** | `f6ec2bdcc4d826d9b5be4858da5f4c1b79cc5872ee93ab0ba9abfc3609e9aa37` |
+| [加速验收脚本](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-P600-WEX-verify-step3.sh) | 在 macOS 终端运行，检查 CPU 与 Metal 并保存报告 | `7fa7424cfe5006b5aec5750f39e9425a065f8e86fca6944d5f7093970e5ef504` |
+
+pkg 用法：先用非加速 EFI 进入 macOS，双击 `WhateverXe-Graphics-0.4.5.pkg` 安装并重启，再按上面的顺序替换加速 EFI。
+
+脚本用法：打开“终端”，输入 `bash `（末尾留一个空格），把下载的 `.sh` 文件拖进终端窗口，按回车。详细结果会保存到桌面的 `wex-report` 文件夹。
+
 > [!IMPORTANT]
 > 首次安装前请务必按以下顺序操作；不要跳过 pkg 驱动。
 

@@ -11,6 +11,18 @@ An OpenCore EFI for **Lenovo ThinkCentre neo P600IRH-02 (neo P600 desktop)**. It
 - Releases page: [https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/latest](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/latest)
 - Download the ZIP above and extract it to get the `EFI` folder; you will need it when creating the bootable USB drive.
 
+### Release assets
+
+| File | Purpose | SHA256 |
+|---|---|---|
+| [EFI ZIP](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-neo-P600-macOS-EFI-2026-11-28.zip) | Final acceleration EFI, used to create or replace the boot drive | `5adb8397ee37db4c8e168bda547d2c6eafe3ca6bc8c1e919c289a21d0aced194` |
+| [WhateverXe Graphics 0.4.5 pkg](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/WhateverXe-Graphics-0.4.5.pkg) | Graphics driver/patch installed after entering macOS; **required before switching to the acceleration EFI** | `f6ec2bdcc4d826d9b5be4858da5f4c1b79cc5872ee93ab0ba9abfc3609e9aa37` |
+| [Acceleration verification script](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-P600-WEX-verify-step3.sh) | Run in macOS Terminal to check CPU and Metal, then save a report | `7fa7424cfe5006b5aec5750f39e9425a065f8e86fca6944d5f7093970e5ef504` |
+
+How to use the pkg: first boot macOS with the non-accelerated EFI, double-click `WhateverXe-Graphics-0.4.5.pkg` to install it, reboot, and only then replace the EFI with the acceleration version as described above.
+
+How to use the script: open Terminal, type `bash ` (leave a trailing space), drag the downloaded `.sh` file into the Terminal window, and press Enter. Detailed results are saved to the `wex-report` folder on the Desktop.
+
 > [!IMPORTANT]
 > Follow this order for the first installation. Do not skip the pkg driver.
 
