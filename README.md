@@ -29,7 +29,7 @@
 | [SAFE EFI ZIP](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-neo-P600-macOS-EFI-SAFE-2026-11-28.zip) | 未加速安装版，首次安装 / 回退用 | `baf52b4d16dd411c20915afb845714c19e1c52a4d74ae16b3c01fd87b78129d3` |
 | [ACCEL EFI ZIP](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-neo-P600-macOS-EFI-ACCEL-2026-11-28.zip) | 最终加速版，装完 pkg 后替换用 | `5adb8397ee37db4c8e168bda547d2c6eafe3ca6bc8c1e919c289a21d0aced194` |
 | [WhateverXe Graphics 0.4.5 pkg](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/WhateverXe-Graphics-0.4.5.pkg) | 进系统后安装的显卡驱动 / 补丁，**换加速 EFI 前必装** | `f6ec2bdcc4d826d9b5be4858da5f4c1b79cc5872ee93ab0ba9abfc3609e9aa37` |
-| [加速验收脚本](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-P600-WEX-verify-step3.sh) | 在 macOS 终端运行，检查 CPU 与 Metal 并保存报告 | `7fa7424cfe5006b5aec5750f39e9425a065f8e86fca6944d5f7093970e5ef504` |
+| [加速验收脚本](https://github.com/kaimrdzt/thinkcentre-neo-p600-macos-efi/releases/download/v1.0.0/ThinkCentre-P600-WEX-verify-step3.sh) | 在 macOS 终端运行，检查 CPU 与 Metal 并保存报告 | `6456e300f2eb154e8c05474ccb46687f9062e1214ad93e6e2d88fd32b47dc91c` |
 
 pkg 用法：先用 SAFE EFI 进入 macOS，双击 `WhateverXe-Graphics-0.4.5.pkg` 安装并重启，再把 EFI 分区里的整个 `EFI` 文件夹替换为 ACCEL ZIP 里的 `EFI` 文件夹。
 
