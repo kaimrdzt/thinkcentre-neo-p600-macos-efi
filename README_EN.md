@@ -226,6 +226,28 @@ exit
 keepsyms=1 -allow3d -disablegfxfirmware npci=0x2000 alcid=13 -btlfxallowanyaddr revcpu=1 revpatch=cpuname
 ```
 
+### Known Issue: Sleep Hangs the Machine (Disable Sleep)
+
+On this machine **manual sleep hangs hard at the S3 entry point** — keyboard and mouse stop responding and the only way out is holding the power button. This is not the GPU acceleration failing; it is the desktop platform's power-management path. Entering S3 involves the ACPI `_PRW` data, the XHCI wake sources, and the `-disablegfxfirmware` host-scheduler path all at once, and the Lenovo desktop BIOS deep-sleep policy does not match what macOS expects.
+
+A desktop does not need sleep, so keep it disabled. In Terminal:
+
+```bash
+sudo pmset -a sleep 0 disksleep 0 powernap 0 standby 0 autopoweroff 0 hibernatemode 0 womp 0
+sudo pmset -a powerbutton 0
+```
+
+Or run the script in this repository, which prints the state before and after:
+
+```bash
+sudo sh scripts/disable-sleep.sh
+```
+
+- `sleep 0` only disables **idle** sleep. The Sleep item in the Apple menu still works, so do not use it.
+- In System Settings → Energy, turn off **Power Nap** and **Wake for network access**.
+- Display sleep (`displaysleep`) is independent and safe to keep; `displaysleep 0` keeps the screen on too.
+- To investigate later: test manual sleep with the SAFE EFI (`-igfxvesa`, no acceleration). If SAFE also hangs it is an ACPI/USB platform problem and needs `_PRW`/GPRW patches plus USB port mapping; if only ACCEL hangs it is the WhateverXe acceleration wake path. After a power cycle, `pmset -g log | grep -iE "sleep|wake|failure"` shows where it stopped.
+
 ### Important: Must Do Before Use
 
 The three identifiers in this repository are **placeholders** and cannot be used on a real machine:
@@ -242,9 +264,10 @@ This EFI is tuned for the hardware IDs and firmware environment listed above. A 
 
 - HEVC / H.264 hardware encode/decode throughput
 - AirPlay / Handoff / Continuity
-- Sleep/wake stability
 - DisplayPort path (currently verified via HDMI)
 - Other macOS versions
+
+Sleep is not "unverified" — it is a known hang, see "Known Issue: Sleep Hangs the Machine" above.
 
 ### Directory Structure
 
@@ -258,6 +281,9 @@ EFI/
     ├── Kexts/
     ├── Drivers/
     └── Resources/
+
+scripts/
+└── disable-sleep.sh
 ```
 
 ### Credits

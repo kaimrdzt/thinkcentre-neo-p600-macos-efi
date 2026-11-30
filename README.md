@@ -231,6 +231,28 @@ exit
 keepsyms=1 -allow3d -disablegfxfirmware npci=0x2000 alcid=13 -btlfxallowanyaddr revcpu=1 revpatch=cpuname
 ```
 
+### 已知问题：休眠会卡死（请禁用休眠）
+
+本机**手动休眠会停在 S3 入口彻底卡死**，键鼠无响应，只能长按电源键断电。这不是显卡加速本身失效，而是桌面平台电源管理路径没适配：进入 S3 时 ACPI `_PRW`、XHCI 唤醒源和 `-disablegfxfirmware` 的 host scheduler 路径同时参与电源切换，联想桌面 BIOS 的深度睡眠策略与 macOS 期望不一致。
+
+桌面机不需要休眠，请长期保持禁用。在“终端”运行：
+
+```bash
+sudo pmset -a sleep 0 disksleep 0 powernap 0 standby 0 autopoweroff 0 hibernatemode 0 womp 0
+sudo pmset -a powerbutton 0
+```
+
+或直接运行仓库里的脚本（会打印修改前后的状态）：
+
+```bash
+sudo sh scripts/disable-sleep.sh
+```
+
+- `sleep 0` 只关闭**自动**休眠；苹果菜单里的“睡眠”仍会触发，请不要点击。
+- 再到“系统设置 → 节能”，关闭 **Power Nap** 与 **唤醒以供网络访问**。
+- 显示器休眠（`displaysleep`）是独立的，保留没问题；`displaysleep 0` 表示连屏幕都不休眠。
+- 若以后想继续排查：先用 SAFE EFI（`-igfxvesa`，无加速）测试手动休眠。SAFE 也卡死说明是 ACPI/USB 平台问题，需要 `_PRW`/GPRW 补丁与 USB 端口映射；只有 ACCEL 卡死则属于 WhateverXe 加速路径的唤醒问题。断电重启后可用 `pmset -g log | grep -iE "sleep|wake|failure"` 查看停在哪一步。
+
 ### 重要：使用前必须做的事
 
 本仓库中的三码是**占位符**，不能直接用于真实机器：
@@ -247,9 +269,10 @@ keepsyms=1 -allow3d -disablegfxfirmware npci=0x2000 alcid=13 -btlfxallowanyaddr 
 
 - HEVC / H.264 硬件编解码吞吐
 - AirPlay / Handoff / 连续互通
-- 睡眠唤醒稳定性
 - DisplayPort 路径（当前验证的是 HDMI）
 - 其他 macOS 版本
+
+休眠不是“未验证”，而是已知会卡死，见上方“已知问题：休眠会卡死”。
 
 ### 目录结构
 
@@ -263,6 +286,9 @@ EFI/
     ├── Kexts/
     ├── Drivers/
     └── Resources/
+
+scripts/
+└── disable-sleep.sh
 ```
 
 ### 致谢
